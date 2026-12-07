@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Smart To-Do List Management System built with HTML, CSS, and vanilla JavaScript." />
+  <title>Smart To-Do List Management System</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Header -->
+    <header class="app-header">
+      <div class="brand">
+        <span class="brand-icon" aria-hidden="true">&#10003;</span>
+        <div>
+          <h1>Smart To-Do List</h1>
+          <p class="subtitle" id="today-date">Stay organized and meet every deadline</p>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <button
+          type="button"
+          class="icon-btn notif-toggle"
+          id="notif-toggle"
+          aria-label="Toggle notifications"
+          aria-expanded="true"
+          title="In-app notifications"
+        >
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
+            <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+          </svg>
+          <span class="notif-badge" id="notif-unread-badge" hidden>0</span>
+        </button>
+
+        <button type="button" class="user-pill" id="account-btn" title="Switch or register user">
+          <span class="user-avatar" id="user-avatar">D</span>
+          <span class="user-name" id="current-user-label">Demo User</span>
+        </button>
+
+        <button
+          type="button"
+          class="icon-btn"
+          id="theme-toggle"
+          aria-label="Toggle dark mode"
+          title="Toggle theme"
+        >
+          <svg class="icon icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="5"></circle>
+            <line x1="12" y1="1" x2="12" y2="3"></line>
+            <line x1="12" y1="21" x2="12" y2="23"></line>
+            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+            <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+            <line x1="1" y1="12" x2="3" y2="12"></line>
+            <line x1="21" y1="12" x2="23" y2="12"></line>
+            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+            <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+          </svg>
+          <svg class="icon icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- In-App Notification Area (FR-04) -->
+    <section class="card notif-panel" id="notif-panel" aria-label="Deadline notifications">
+      <div class="notif-header">
+        <div>
+          <h2>Deadline Notifications</h2>
+          <p class="notif-subtitle">Reminders trigger 1 day before a deadline and when the deadline arrives.</p>
+        </div>
+        <div class="notif-header-actions">
+          <button type="button" class="btn btn-subtle" id="enable-browser-notif-btn">Browser Alerts</button>
+          <button type="button" class="btn btn-subtle" id="mark-all-read-btn">Mark All Read</button>
+          <button type="button" class="btn btn-ghost" id="clear-read-notif-btn">Clear Read</button>
+        </div>
+      </div>
+      <ul class="notif-list" id="notif-list" aria-live="polite"></ul>
+      <p class="notif-empty" id="notif-empty" hidden>No deadline notifications right now.</p>
+    </section>
+
+    <!-- Main Dashboard Card -->
+    <main class="card">
+      <!-- Progress & Summary -->
+      <section class="stats-bar" aria-label="Task summary">
+        <div class="stats-counts">
+          <span class="stat-pill"><strong id="count-total">0</strong> Total</span>
+          <span class="stat-pill"><strong id="count-pending">0</strong> Pending</span>
+          <span class="stat-pill"><strong id="count-completed">0</strong> Completed</span>
+          <span class="stat-pill overdue-pill" id="overdue-pill" hidden><strong id="count-overdue">0</strong> Overdue</span>
+        </div>
+        <div class="progress-wrap" aria-label="Completion progress">
+          <div class="progress-track">
+            <div class="progress-fill" id="progress-fill"></div>
+          </div>
+          <span class="progress-text" id="progress-text">0%</span>
+        </div>
+      </section>
+
+      <!-- Add Task Form (FR-01) -->
+      <form class="task-form" id="task-form" novalidate>
+        <div class="input-row">
+          <label class="sr-only" for="task-input">Task title</label>
+          <input
+            type="text"
+            id="task-input"
+            placeholder="Task title (required — press N to focus)"
+            maxlength="140"
+            autocomplete="off"
+            required
+          />
+          <button type="submit" class="btn btn-primary">Add Task</button>
+        </div>
+
+        <div class="description-row">
+          <label class="sr-only" for="task-description">Task description</label>
+          <textarea
+            id="task-description"
+            rows="2"
+            maxlength="400"
+            placeholder="Task description (optional details or notes)..."
+          ></textarea>
+        </div>
+
+        <div class="options-row">
+          <div class="option-field">
+            <label for="task-due">Due Date <span class="required-star">*</span></label>
+            <input type="date" id="task-due" required />
+          </div>
+
+          <div class="option-field">
+            <label for="task-status">Status</label>
+            <select id="task-status">
+              <option value="Pending" selected>Pending</option>
+              <option value="Completed">Completed</option>
+            </select>
+          </div>
+
+          <div class="option-field">
+            <label for="task-priority">Priority</label>
+            <select id="task-priority">
+              <option value="low">Low</option>
+              <option value="medium" selected>Medium</option>
+              <option value="high">High</option>
+            </select>
+          </div>
+
+          <div class="option-field">
+            <label for="task-category">Category</label>
+            <select id="task-category">
+              <option value="Academic">Academic</option>
+              <option value="Work">Work</option>
+              <option value="Personal">Personal</option>
+              <option value="General">General</option>
+            </select>
+          </div>
+        </div>
+        <p class="form-error" id="form-error" role="alert"></p>
+      </form>
+
+      <!-- Filter, Search & Sort Controls (FR-02) -->
+      <section class="controls-bar" aria-label="Filter and sort tasks">
+        <div class="filter-tabs" role="tablist" aria-label="Filter by status">
+          <button type="button" class="tab-btn active" data-filter="all" role="tab" aria-selected="true">All</button>
+          <button type="button" class="tab-btn" data-filter="Pending" role="tab" aria-selected="false">Pending</button>
+          <button type="button" class="tab-btn" data-filter="Completed" role="tab" aria-selected="false">Completed</button>
+        </div>
+
+        <div class="controls-right">
+          <label class="sr-only" for="search-input">Search tasks</label>
+          <input type="search" id="search-input" placeholder="Search... (/)" />
+
+          <label class="sr-only" for="category-filter">Filter by category</label>
+          <select id="category-filter" title="Filter by category">
+            <option value="all">All categories</option>
+            <option value="Academic">Academic</option>
+            <option value="Work">Work</option>
+            <option value="Personal">Personal</option>
+            <option value="General">General</option>
+          </select>
+
+          <label class="sr-only" for="sort-select">Sort tasks</label>
+          <select id="sort-select" title="Sort tasks">
+            <option value="due">Due date (Soonest)</option>
+            <option value="newest">Newest first</option>
+            <option value="priority">Priority (High-Low)</option>
+          </select>
+        </div>
+      </section>
+
+      <!-- Task List -->
+      <ul class="task-list" id="task-list" aria-live="polite"></ul>
+
+      <!-- Empty State -->
+      <div class="empty-state" id="empty-state" hidden>
+        <p class="empty-title" id="empty-title">No tasks yet</p>
+        <p class="empty-subtitle" id="empty-subtitle">Add your first task above to get started.</p>
+      </div>
+
+      <!-- Footer Actions -->
+      <footer class="card-footer">
+        <div class="footer-left">
+          <button type="button" class="btn btn-subtle" id="toggle-all-btn">Complete All</button>
+          <button type="button" class="btn btn-ghost" id="clear-completed-btn">Clear Completed</button>
+        </div>
+
+        <div class="footer-right">
+          <button type="button" class="btn btn-subtle" id="export-btn" title="Download backup JSON">Export Backup</button>
+          <button type="button" class="btn btn-subtle" id="import-btn" title="Restore from JSON backup">Import Backup</button>
+          <input type="file" id="import-file" accept=".json,application/json" hidden />
+        </div>
+      </footer>
+      <p class="footer-hint">Tips: Click <strong>Edit</strong> to update all task fields &bull; Click a priority badge to cycle it &bull; Press <code>N</code> to add or <code>/</code> to search.</p>
+    </main>
+  </div>
+
+  <!-- Edit Task Modal (FR-03) -->
+  <div class="modal-backdrop" id="edit-modal" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="edit-modal-title">
+      <div class="modal-header">
+        <div>
+          <span class="modal-eyebrow" id="edit-task-id-label">Task ID</span>
+          <h2 id="edit-modal-title">Update Task</h2>
+        </div>
+        <button type="button" class="icon-btn" id="edit-modal-close" aria-label="Close edit dialog">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+
+      <form id="edit-task-form" class="modal-form" novalidate>
+        <div class="option-field">
+          <label for="edit-title">Title <span class="required-star">*</span></label>
+          <input type="text" id="edit-title" maxlength="140" required />
+        </div>
+
+        <div class="option-field">
+          <label for="edit-description">Description</label>
+          <textarea id="edit-description" rows="3" maxlength="400"></textarea>
+        </div>
+
+        <div class="modal-grid-2">
+          <div class="option-field">
+            <label for="edit-due">Due Date <span class="required-star">*</span></label>
+            <input type="date" id="edit-due" required />
+          </div>
+
+          <div class="option-field">
+            <label for="edit-status">Status</label>
+            <select id="edit-status">
+              <option value="Pending">Pending</option>
+              <option value="Completed">Completed</option>
+            </select>
+          </div>
+
+          <div class="option-field">
+            <label for="edit-priority">Priority</label>
+            <select id="edit-priority">
+              <option value="low">Low</option>
+              <option value="medium">Medium</option>
+              <option value="high">High</option>
+            </select>
+          </div>
+
+          <div class="option-field">
+            <label for="edit-category">Category</label>
+            <select id="edit-category">
+              <option value="Academic">Academic</option>
+              <option value="Work">Work</option>
+              <option value="Personal">Personal</option>
+              <option value="General">General</option>
+            </select>
+          </div>
+        </div>
+
+        <p class="form-error" id="edit-form-error" role="alert"></p>
+
+        <div class="modal-actions">
+          <button type="button" class="btn btn-subtle" id="edit-cancel-btn">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Changes</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- User Account / Isolation Modal (Section 2.1 & 7 Security) -->
+  <div class="modal-backdrop" id="account-modal" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="account-modal-title">
+      <div class="modal-header">
+        <div>
+          <span class="modal-eyebrow">User Access</span>
+          <h2 id="account-modal-title">Switch or Register User</h2>
+        </div>
+        <button type="button" class="icon-btn" id="account-modal-close" aria-label="Close account dialog">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+
+      <p class="modal-note">
+        Each user account keeps its own private tasks and deadline notifications in browser storage.
+      </p>
+
+      <div class="account-list" id="account-list"></div>
+
+      <form id="register-user-form" class="modal-form" novalidate>
+        <div class="option-field">
+          <label for="new-username">Create / Sign In as User</label>
+          <div class="input-row">
+            <input type="text" id="new-username" placeholder="e.g. Amanuel or Abel" maxlength="32" required />
+            <button type="submit" class="btn btn-primary">Continue</button>
+          </div>
+        </div>
+        <p class="form-error" id="account-form-error" role="alert"></p>
+      </form>
+    </div>
+  </div>
+
+  <!-- Undo / Feedback Toast -->
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden>
+    <span id="toast-message"></span>
+    <button type="button" class="toast-action" id="toast-undo-btn" hidden>Undo</button>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
